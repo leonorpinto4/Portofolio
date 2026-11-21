@@ -1,129 +1,110 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useState } from "react"
 import About from "./About"
 import Brands from "./Brands"
 import Contact from "./Contact"
+import { LangContext, texts, useLangState } from "./i18n"
 
-const interests = [
-  {
-    label: "música",
-    className: "interest interest--turntable",
-    image: "images/hero-turntable.png",
-    speed: 0.9,
-  },
-  {
-    label: "música",
-    className: "interest interest--music-quote",
-    image: "images/hero-music-quote.png",
-    speed: -0.75,
-  },
-  {
-    label: "flores",
-    className: "interest interest--flowers",
-    image: "images/hero-flowers.png",
-    speed: 0.6,
-  },
-  {
-    label: "mar",
-    className: "interest interest--wave",
-    image: "images/hero-wave.png",
-    speed: -0.7,
-  },
-  {
-    label: "leituras",
-    className: "interest interest--reading",
-    image: "images/hero-reading.png",
-    speed: 0.8,
-  },
-  {
-    label: "livros",
-    className: "interest interest--books",
-    image: "images/hero-books.png",
-    speed: -0.6,
-  },
+// stickers da página inicial (public/stickers/)
+// drift: amplitude do movimento · duration: duração de cada ciclo (s)
+const stickers = [
+  { name: "gira-discos", drift: 1, duration: 13 },
+  { name: "citacao-musica", drift: 0.8, duration: 11 },
+  { name: "montanhas", drift: 0.9, duration: 15 },
+  { name: "golfinho", drift: 1.2, duration: 10 },
+  { name: "flores", drift: 0.8, duration: 14 },
+  { name: "onda", drift: 1.1, duration: 12 },
+  { name: "bilhete-leitura", drift: 0.9, duration: 13.5 },
+  { name: "coracao-musica", drift: 1, duration: 11.5 },
+  { name: "livros", drift: 0.8, duration: 16 },
 ]
 
 export default function App() {
-  const heroRef = useRef<HTMLElement>(null)
+  const { lang, toggle } = useLangState()
+  const t = texts[lang]
 
+  // o menu fica fixo no topo; depois de começar a descer ganha um fundo de papel
+  const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
-    const hero = heroRef.current
-    if (!hero || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return
-
-    let frame = 0
-    const updatePosition = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        const x = (event.clientX / window.innerWidth - 0.5) * 2
-        const y = (event.clientY / window.innerHeight - 0.5) * 2
-        hero.style.setProperty("--mouse-x", x.toFixed(3))
-        hero.style.setProperty("--mouse-y", y.toFixed(3))
-      })
-    }
-
-    window.addEventListener("pointermove", updatePosition)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener("pointermove", updatePosition)
-    }
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
+  const name = <span className="hero__name">{t.title.name}</span>
+  const word = <span className="hero__word">{t.title.word}</span>
+
   return (
-    <main>
-      <section className="hero" id="inicio" ref={heroRef}>
-        <header className="nav">
-          <a className="nav__mark" href="#inicio" aria-label="Voltar ao início">
-            lp.
-          </a>
-          <div className="nav__links">
-            <a href="#sobre">sobre</a>
-            <a href="#projetos">projetos</a>
-            <a href="#contacto">contacto</a>
-            <span className="nav__edition">Leonor Pinto · 2026</span>
+    <LangContext.Provider value={lang}>
+      <header className="nav" data-scrolled={scrolled}>
+        <a className="nav__mark" href="#inicio" aria-label={t.backHome}>
+          lp.
+        </a>
+        <div className="nav__links">
+          <a href="#sobre">{t.nav.about}</a>
+          <a href="#projetos">{t.nav.projects}</a>
+          <a href="#contacto">{t.nav.contact}</a>
+          <button
+            type="button"
+            className="lang-switch"
+            onClick={toggle}
+            aria-label={t.switchTo}
+            title={t.switchTo}
+          >
+            <span className={lang === "pt" ? "is-active" : ""}>pt</span>
+            <span className="lang-switch__slash" aria-hidden="true">/</span>
+            <span className={lang === "en" ? "is-active" : ""}>en</span>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section className="hero" id="inicio">
+          <h1 className={`hero__title hero__title--${lang}`}>
+            {t.title.nameFirst ? (
+              <>
+                {name}
+                {word}
+              </>
+            ) : (
+              <>
+                {word}
+                {name}
+              </>
+            )}
+          </h1>
+
+          <p className="hero__intro">
+            {t.intro[0]}
+            <br />
+            {t.intro[1]}
+          </p>
+
+          <div className="collage" aria-hidden="true">
+            {stickers.map((sticker, i) => (
+              <img
+                key={sticker.name}
+                className={`sticker sticker--${sticker.name}`}
+                src={`stickers/${sticker.name}.webp`}
+                alt=""
+                decoding="async"
+                style={
+                  {
+                    "--drift": sticker.drift,
+                    "--duration": `${sticker.duration}s`,
+                    "--delay": `${-(i * 1.7)}s`,
+                    "--enter": `${0.15 + i * 0.07}s`,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
           </div>
-        </header>
+        </section>
 
-        <div className="hero__eyebrow">
-          <span>PORTFÓLIO</span>
-          <span>2026</span>
-        </div>
-
-        <div
-          className="hero__title"
-          aria-label="O meu portfólio, por Leonor Pinto"
-        >
-          <span className="hero__the">o meu</span>
-          <h1>portfólio</h1>
-          <span className="hero__by">by Leonor Pinto</span>
-        </div>
-
-        <p className="hero__intro">
-          Um pequeno universo de ideias,
-          <br />
-          imagens e histórias.
-        </p>
-
-        <div className="collage" aria-label="Os meus interesses">
-          {interests.map((interest) => (
-            <figure
-              className={interest.className}
-              key={interest.image}
-              style={{ "--speed": interest.speed } as React.CSSProperties}
-            >
-              <img src={interest.image} alt="" />
-              <figcaption>{interest.label}</figcaption>
-            </figure>
-          ))}
-
-        </div>
-
-        <span className="hero__note">mexe o rato</span>
-      </section>
-
-      <About />
-      <Brands />
-      <Contact />
-    </main>
+        <About />
+        <Brands />
+        <Contact />
+      </main>
+    </LangContext.Provider>
   )
 }

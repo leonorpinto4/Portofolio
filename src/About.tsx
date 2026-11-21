@@ -1,8 +1,13 @@
 import { useEffect, useRef } from "react"
+import { useLang } from "./i18n"
 import { sobre } from "./sobre"
+
+const delay = (i: number) => ({ "--i": i }) as React.CSSProperties
 
 export default function About() {
   const ref = useRef<HTMLElement>(null)
+  const { lang, t } = useLang()
+  const s = sobre[lang]
 
   useEffect(() => {
     const items = ref.current?.querySelectorAll(".reveal")
@@ -18,49 +23,56 @@ export default function About() {
 
   return (
     <section className="about" id="sobre" ref={ref}>
-      <span className="about__eyebrow reveal">SOBRE MIM</span>
-
       <div className="about__grid">
+        {/* esquerda: sobre mim + dissertação */}
         <div className="about__main">
+          <p className="about__hello reveal">{t.about.hello}</p>
           <h2 className="reveal">
-            Engenheira de Software, a terminar o <em>mestrado</em>.
+            {t.about.title[0]} <em>{t.about.title[1]}</em>
           </h2>
-          <p className="about__degree reveal" style={{ "--i": 1 } as React.CSSProperties}>
-            {sobre.degree} · {sobre.university}
+          <p className="about__degree reveal" style={delay(1)}>
+            {s.degree} - {s.university}
           </p>
-          <p className="about__intro reveal" style={{ "--i": 2 } as React.CSSProperties}>
-            {sobre.intro}
+          <p className="about__intro reveal" style={delay(2)}>
+            {s.intro}
           </p>
 
-          <ul className="about__skills reveal" style={{ "--i": 3 } as React.CSSProperties}>
-            {sobre.skills.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
+          <article className="thesis reveal" style={delay(3)}>
+            <span className="thesis__label">
+              {t.about.thesis} {s.thesis.status}
+            </span>
+            <h3>{s.thesis.title}</h3>
+            <p>{s.thesis.summary}</p>
+            {s.thesis.supervisor && <span className="thesis__meta">{s.thesis.supervisor}</span>}
+          </article>
         </div>
 
-        <aside className="about__side">
-          <article className="thesis reveal" style={{ "--i": 1 } as React.CSSProperties}>
-            <span className="thesis__label">
-              Dissertação <i>{sobre.thesis.status}</i>
-            </span>
-            <h3>{sobre.thesis.title}</h3>
-            <p>{sobre.thesis.summary}</p>
-            {"supervisor" in sobre.thesis && (
-              <span className="thesis__meta">{String(sobre.thesis.supervisor)}</span>
-            )}
-          </article>
+        <span className="about__divider" aria-hidden="true" />
 
-          <ol className="path reveal" style={{ "--i": 2 } as React.CSSProperties}>
-            {sobre.path.map((step) => (
-              <li key={step.title}>
-                <span className="path__period">{step.period}</span>
-                <strong>{step.title}</strong>
-                <span className="path__place">{step.place}</span>
-                {"text" in step && <p className="path__text">{String(step.text)}</p>}
-              </li>
-            ))}
-          </ol>
+        {/* direita: competências + percurso */}
+        <aside className="about__side">
+          <div className="reveal" style={delay(1)}>
+            <h3 className="about__label">{t.about.skills}</h3>
+            <ul className="skills">
+              {s.skills.map((skill) => (
+                <li key={skill}>{skill}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="reveal" style={delay(2)}>
+            <h3 className="about__label">{t.about.path}</h3>
+            <ol className="path">
+              {s.path.map((step) => (
+                <li key={step.title}>
+                  <span className="path__period">{step.period}</span>
+                  <strong>{step.title}</strong>
+                  <span className="path__place">{step.place}</span>
+                  {step.text && <p className="path__text">{step.text}</p>}
+                </li>
+              ))}
+            </ol>
+          </div>
         </aside>
       </div>
     </section>

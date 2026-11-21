@@ -1,11 +1,13 @@
 import { Fragment, useEffect, useRef } from "react"
 import { contact } from "./contactos"
-
-// *palavra* aparece em itálico serifado
-const statement = "Gosto de criar coisas com *cuidado*, atenta a cada detalhe e à alma de cada lugar."
+import { useLang } from "./i18n"
+import { sobre } from "./sobre"
 
 export default function Contact() {
   const ref = useRef<HTMLElement>(null)
+  const { lang, t } = useLang()
+  const statement = t.contact.statement
+  const s = sobre[lang]
 
   useEffect(() => {
     const el = ref.current
@@ -22,62 +24,79 @@ export default function Contact() {
 
   return (
     <section className="contact" id="contacto" ref={ref}>
-      <p className="contact__hello">olá, sou a Leonor</p>
-
-      <h2 className="contact__statement" aria-label={statement.replace(/\*/g, "")}>
-        {words.map((word, i) => {
-          const italic = word.startsWith("*")
-          const clean = word.replace(/\*/g, "")
-          return (
-            <Fragment key={i}>
-              <span className="word" aria-hidden="true">
-                <span style={{ "--w": i } as React.CSSProperties} className={italic ? "is-italic" : ""}>
-                  {clean}
-                </span>
-              </span>{" "}
-            </Fragment>
-          )
-        })}
+      <h2 className="contact__statement" aria-label={statement}>
+        {words.map((word, i) => (
+          <Fragment key={i}>
+            <span className="word" aria-hidden="true">
+              <span style={{ "--w": i } as React.CSSProperties}>{word}</span>
+            </span>{" "}
+          </Fragment>
+        ))}
       </h2>
 
-      <div className="contact__footer">
-        <p>
-          Entre código, imagens e pessoas, procuro dar forma a projetos que se sentem
-          humanos e ficam na memória.
-        </p>
-        {contact.whatsapp && (
-          <a
-            className="contact__cta"
-            href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            WhatsApp <span aria-hidden="true">↗</span>
-          </a>
-        )}
-      </div>
+      <footer className="site-footer">
+        <div className="site-footer__card">
+          {/* foto estilo polaroid, presa com fita-cola */}
+          <figure className="footer-photo">
+            <div className="footer-photo__frame">
+              {contact.photo ? (
+                <img src={contact.photo} alt="Leonor Pinto" />
+              ) : (
+                <span className="footer-photo__placeholder" aria-hidden="true">
+                  LP
+                </span>
+              )}
+            </div>
+            <figcaption>{t.contact.polaroid}</figcaption>
+          </figure>
 
-      <ul className="contact__links">
-        <li>
-          <a href={`mailto:${contact.email}`}>
-            <span>email</span>
-            <small>{contact.email}</small>
-          </a>
-        </li>
-        <li>
-          <a href={contact.linkedin} target="_blank" rel="noreferrer">
-            <span>linkedin</span>
-            <small>ver perfil</small>
-          </a>
-        </li>
-        <li>
-          <a href={contact.cv} target="_blank" rel="noreferrer">
-            <span>currículo</span>
-            <small>descarregar CV</small>
-          </a>
-        </li>
-      </ul>
+          <div className="site-footer__about">
+            <p className="site-footer__name">Leonor Pinto</p>
+            <p className="site-footer__role">{t.contact.role}</p>
+            <p className="site-footer__study">
+              {s.degree} - {s.university}
+            </p>
+            {contact.availability[lang] && (
+              <p className="site-footer__status">{contact.availability[lang]}</p>
+            )}
+          </div>
 
+          <div className="site-footer__contact">
+            <h3>{t.contact.heading}</h3>
+            <ul>
+              <li>
+                <a href={`mailto:${contact.email}`}>{contact.email}</a>
+              </li>
+              <li>
+                <a href={contact.linkedin} target="_blank" rel="noreferrer">
+                  LinkedIn <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+              {contact.whatsapp && (
+                <li>
+                  <a
+                    href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    WhatsApp <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              )}
+              <li>
+                <a href={contact.cv} target="_blank" rel="noreferrer" download>
+                  {t.contact.cv} <span aria-hidden="true">↓</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="site-footer__bottom">
+          <span>© {new Date().getFullYear()} Leonor Pinto</span>
+          <span className="site-footer__made">{t.contact.made}</span>
+        </div>
+      </footer>
     </section>
   )
 }
