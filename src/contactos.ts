@@ -4,7 +4,7 @@
 //  photo: coloca a tua foto em public/ (ex.: public/foto.jpg) e escreve
 //         "foto.jpg". Enquanto estiver vazio aparece um monograma.
 //  availability: frase curta no rodapé, em pt e en (deixa "" para esconder).
-// ============================================================
+// ==========================================================
 
 import type { Localized } from "./i18n"
 
