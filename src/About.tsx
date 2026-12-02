@@ -24,7 +24,6 @@ export default function About() {
   return (
     <section className="about" id="sobre" ref={ref}>
       <div className="about__grid">
-        {/* esquerda: sobre mim + dissertação */}
         <div className="about__main">
           <p className="about__hello reveal">{t.about.hello}</p>
           <h2 className="reveal">
