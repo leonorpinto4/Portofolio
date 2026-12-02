@@ -21,7 +21,7 @@ export const contact: ContactDetails = {
   email: "leonorteixeirapinto4@gmail.com",
   linkedin: "https://www.linkedin.com/in/leonor-pinto040",
   cv: "CV_Leonor.pdf",
-  photo: "",
+  photo: "foto.jpeg",
   availability: {
     pt: "disponível para novos projetos",
     en: "open to new projects",
